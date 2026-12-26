@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  <meta charset=""UTF-8"" />
+  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"" />
+  <title>Vidnyanotsav 2027 – Mobile Judging</title>
+  <style>
+    :root { --primary: #3949AB; --primary-light: #E8EAF6; --bg: #F5F7FB; --card: #FFFFFF; --text: #1B1B21; --muted: #5C5E6B; --star: #F59E0B; --border: #D9DCE8; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, ""Segoe UI"", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 520px; margin: 0 auto; }
+    .header { background: var(--primary); color: #fff; padding: 16px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(57,73,171,0.2); }
+    .header h1 { margin: 0 0 4px; font-size: 18px; }
+    .header p { margin: 0; font-size: 13px; opacity: 0.9; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); margin-bottom: 12px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .seg button { padding: 12px; font-size: 15px; font-weight: 600; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); cursor: pointer; }
+    .seg button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .project-card { background: var(--primary-light); border-left: 4px solid var(--primary); border-radius: 10px; padding: 12px; display: none; }
+    .project-card h3 { margin: 0 0 6px; font-size: 16px; color: #1A237E; }
+    .project-card .meta { font-size: 13px; margin: 3px 0; color: #283593; }
+    .project-card .desc { font-size: 13px; margin-top: 8px; color: var(--text); line-height: 1.4; }
+    .criterion { margin-bottom: 14px; }
+    .criterion-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .criterion-head span.val { color: var(--primary); font-weight: 700; }
+    .stars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .star-btn { padding: 8px 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; color: #9CA3AF; cursor: pointer; text-align: center; }
+    .star-btn.on { background: #FEF3C7; border-color: var(--star); color: #B45309; }
+    .total-bar { display: flex; justify-content: space-between; align-items: center; background: var(--primary-light); padding: 14px 16px; border-radius: 12px; margin-bottom: 12px; font-weight: 700; font-size: 17px; color: #1A237E; }
+    .submit-btn { width: 100%; padding: 15px; font-size: 16px; font-weight: 700; border: none; border-radius: 12px; background: var(--primary); color: #fff; cursor: pointer; }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { text-align: center; font-size: 14px; font-weight: 600; margin-top: 10px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class=""container"">
+    <div class=""header"">
+      <h1>Vidnyanotsav 2027 – Judging</h1>
+      <p>Mobile Science Competition Evaluation</p>
+    </div>
+
+    <div class=""card"">
+      <label for=""judge"">Judge Name</label>
+      <select id=""judge"">
+        <option value="""">Select Judge...</option>
+        <option value=""Parag"">Parag</option>
+        <option value=""Shravan"">Shravan</option>
+      </select>
+
+      <label>Category</label>
+      <div class=""seg"">
+        <button type=""button"" id=""btnJunior"" class=""active"" onclick=""setCategory('Junior')"">Junior (JP)</button>
+        <button type=""button"" id=""btnSenior"" onclick=""setCategory('Senior')"">Senior (SP)</button>
+      </div>
+
+      <label for=""tableNo"">Table No</label>
+      <select id=""tableNo"" onchange=""onTableChange()"">
+        <option value="""">Loading tables...</option>
+      </select>
+
+      <div id=""projectCard"" class=""project-card"">
+        <h3 id=""pTitle""></h3>
+        <div class=""meta""><strong>Topic:</strong> <span id=""pTopic""></span></div>
+        <div class=""meta""><strong>Team:</strong> <span id=""pMembers""></span></div>
+        <div class=""meta""><strong>School:</strong> <span id=""pSchool""></span></div>
+        <div class=""desc"" id=""pDesc""></div>
+      </div>
+    </div>
+
+    <div class=""card"">
+      <div id=""criteriaList""></div>
+    </div>
+
+    <div class=""total-bar"">
+      <span>Total Score</span>
+      <span id=""totalScore"">0 / 40</span>
+    </div>
+
+    <button id=""submitBtn"" class=""submit-btn"" onclick=""submitEvaluation()"">Submit Evaluation</button>
+    <div id=""statusMsg"" class=""status""></div>
+  </div>
+
+  <script>
+    const API_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
+    const CRITERIA = [
+      { key: 's1', label: 'Understanding & Communication' },
+      { key: 's2', label: 'Complexity of Project' },
+      { key: 's3', label: 'Novelty of Project' },
+      { key: 's4', label: 'Answers to Asked Questions' }
+    ];
+
+    let allProjects = [];
+    let currentCategory = 'Junior';
+    const scores = { s1: 0, s2: 0, s3: 0, s4: 0 };
+
+    function renderCriteria() {
+      const root = document.getElementById('criteriaList');
+      root.innerHTML = CRITERIA.map(c => `
+        <div class=""criterion"">
+          <div class=""criterion-head"">
+            <span>${c.label}</span>
+            <span class=""val"" id=""val-${c.key}"">0 / 10 ★</span>
+          </div>
+          <div class=""stars"" id=""stars-${c.key}"">
+            ${Array.from({ length: 10 }, (_, i) => i + 1).map(n =>
+              `<button type=""button"" class=""star-btn"" onclick=""setScore('${c.key}', ${n})"">${n}</button>`
+            ).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setScore(key, val) {
+      scores[key] = val;
+      document.getElementById('val-' + key).textContent = val + ' / 10 ★';
+      const btns = document.querySelectorAll('#stars-' + key + ' .star-btn');
+      btns.forEach((b, idx) => b.classList.toggle('on', idx < val));
+      const total = scores.s1 + scores.s2 + scores.s3 + scores.s4;
+      document.getElementById('totalScore').textContent = total + ' / 40';
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.getElementById('btnJunior').classList.toggle('active', cat === 'Junior');
+      document.getElementById('btnSenior').classList.toggle('active', cat === 'Senior');
+      populateTables();
+    }
+
+    function populateTables() {
+      const prefix = currentCategory === 'Junior' ? 'JP' : 'SP';
+      const filtered = allProjects.filter(p => p.tableNo.toUpperCase().startsWith(prefix));
+      const sel = document.getElementById('tableNo');
+      sel.innerHTML = '<option value="""">Select Table No...</option>' +
+        filtered.map(p => `<option value=""${p.tableNo}"">${p.tableNo} — ${p.title}</option>`).join('');
+      onTableChange();
+    }
+
+    function onTableChange() {
+      const t = document.getElementById('tableNo').value;
+      const p = allProjects.find(x => x.tableNo === t);
+      const card = document.getElementById('projectCard');
+      if (!p) { card.style.display = 'none'; return; }
+      document.getElementById('pTitle').textContent = p.title;
+      document.getElementById('pTopic').textContent = p.topic || 'N/A';
+      document.getElementById('pMembers').textContent = p.members || 'N/A';
+      document.getElementById('pSchool').textContent = p.school || 'N/A';
+      document.getElementById('pDesc').textContent = p.description || '';
+      card.style.display = 'block';
+    }
+
+    async function loadProjects() {
+      const sel = document.getElementById('tableNo');
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.ok) {
+          allProjects = data.projects || [];
+          populateTables();
+        } else {
+          sel.innerHTML = '<option value="""">Error loading tables</option>';
+        }
+      } catch (e) {
+        sel.innerHTML = '<option value="""">Set API_URL first</option>';
+      }
+    }
+
+    async function submitEvaluation() {
+      const judge = document.getElementById('judge').value;
+      const tableNo = document.getElementById('tableNo').value;
+      const status = document.getElementById('statusMsg');
+      if (!judge || !tableNo || !scores.s1 || !scores.s2 || !scores.s3 || !scores.s4) {
+        status.style.color = '#DC2626';
+        status.textContent = 'Please select Judge, Table No, and rate all 4 criteria.';
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      status.style.color = '#3949AB';
+      status.textContent = 'Submitting...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ judge, category: currentCategory, tableNo, ...scores })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          status.style.color = '#059669';
+          status.textContent = 'Saved! Evaluation ID: ' + data.evalId;
+          ['s1', 's2', 's3', 's4'].forEach(k => setScore(k, 0));
+          document.getElementById('tableNo').value = '';
+          onTableChange();
+        } else {
+          throw new Error(data.error || 'Submission failed');
+        }
+      } catch (err) {
+        status.style.color = '#DC2626';
+        status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    renderCriteria();
+    loadProjects();
+  </script>
+</body>
+</html>	
