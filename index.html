@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang=""en"">
+<html lang="en">
 <head>
-  <meta charset=""UTF-8"" />
-  <meta name=""viewport"" content=""width=device-width, initial-scale=1.0, viewport-fit=cover"" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Vidnyanotsav 2027 – Mobile Judging</title>
   <style>
     :root {
@@ -22,7 +22,7 @@
       --err: #DC2626;
       --shadow: 0 6px 20px rgba(24, 34, 92, 0.06);
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, ""Segoe UI"", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px 12px 120px; }
     .container { max-width: 540px; margin: 0 auto; }
 
@@ -125,13 +125,13 @@
 
     /* Search & Inputs */
     .search-wrap { position: relative; margin-bottom: 10px; }
-    input[type=""text""], input[type=""url""], select {
+    input[type="text"], input[type="url"], select {
       width: 100%; padding: 12px 14px; font-size: 15px;
       border: 1.5px solid var(--border); border-radius: 13px;
       background: #fff; color: var(--text); outline: none;
       transition: border-color 0.15s ease;
     }
-    input[type=""text""]:focus, select:focus { border-color: var(--primary); }
+    input[type="text"]:focus, select:focus { border-color: var(--primary); }
     .clear-search {
       position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
       border: none; background: var(--bg); color: var(--muted);
@@ -300,101 +300,103 @@
   </style>
 </head>
 <body>
-  <div id=""toast"" class=""toast""></div>
+  <div id="toast" class="toast"></div>
 
-  <div class=""container"">
-    <div class=""header"">
-      <div class=""header-left"">
-        <div class=""logo-box"">🔬</div>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-box">🔬</div>
         <div>
           <h1>Vidnyanotsav 2027</h1>
           <p>Mobile Judging Portal</p>
         </div>
       </div>
-      <div class=""badge"" id=""countBadge"">Connecting...</div>
+      <div class="badge" id="countBadge">Connecting...</div>
     </div>
 
-    <div id=""connAlert"" class=""alert"">
-      <strong id=""connTitle"">Unable to load project data</strong>
-      <span id=""connHint"">Paste your deployed Apps Script Web App URL (/exec) below and tap Connect.</span>
-      <div class=""alert-row"">
-        <input type=""url"" id=""customApiUrl"" placeholder=""[suspicious link removed]"" />
-        <button type=""button"" class=""btn-sm"" onclick=""saveApiUrl()"">Connect</button>
+    <div id="connAlert" class="alert">
+      <strong id="connTitle">Unable to load project data</strong>
+      <span id="connHint">Paste your deployed Apps Script Web App URL (/exec) below and tap Connect.</span>
+      <div class="alert-row">
+        <input type="url" id="customApiUrl" placeholder="Paste Apps Script /exec URL" />
+        <button type="button" class="btn-sm" onclick="saveApiUrl()">Connect</button>
       </div>
     </div>
 
-    <div class=""card"">
-      <div class=""section-title""><span>1. Select Judge</span></div>
-      <div class=""judge-grid"">
-        <button type=""button"" class=""judge-btn"" id=""judge-Parag"" onclick=""setJudge('Parag')"">
-          <span class=""avatar"">P</span>
-          <span class=""j-name"">Parag</span>
+    <div class="card">
+      <div class="section-title"><span>1. Select Judge</span></div>
+      <div class="judge-grid">
+        <button type="button" class="judge-btn" id="judge-Parag" onclick="setJudge('Parag')">
+          <span class="avatar">P</span>
+          <span class="j-name">Parag</span>
         </button>
-        <button type=""button"" class=""judge-btn"" id=""judge-Shravan"" onclick=""setJudge('Shravan')"">
-          <span class=""avatar"">S</span>
-          <span class=""j-name"">Shravan</span>
+        <button type="button" class="judge-btn" id="judge-Shravan" onclick="setJudge('Shravan')">
+          <span class="avatar">S</span>
+          <span class="j-name">Shravan</span>
         </button>
       </div>
 
-      <div class=""section-title""><span>2. Category &amp; Table</span></div>
-      <div class=""seg"">
-        <button type=""button"" id=""btnJunior"" class=""active"" onclick=""setCategory('Junior')"">Junior (JP)</button>
-        <button type=""button"" id=""btnSenior"" onclick=""setCategory('Senior')"">Senior (SP)</button>
+      <div class="section-title"><span>2. Category &amp; Table</span></div>
+      <div class="seg">
+        <button type="button" id="btnJunior" class="active" onclick="setCategory('Junior')">Junior (JP)</button>
+        <button type="button" id="btnSenior" onclick="setCategory('Senior')">Senior (SP)</button>
       </div>
 
-      <div class=""search-wrap"">
-        <input type=""text"" id=""searchBox"" placeholder=""Search table no, project, or student..."" oninput=""onSearchInput()"" />
-        <button type=""button"" id=""clearSearchBtn"" class=""clear-search"" onclick=""clearSearch()"">×</button>
+      <div class="search-wrap">
+        <input type="text" id="searchBox" placeholder="Search table no, project, or student..." oninput="onSearchInput()" />
+        <button type="button" id="clearSearchBtn" class="clear-search" onclick="clearSearch()">×</button>
       </div>
 
-      <div class=""chip-row"" id=""tableChips""></div>
+      <div class="chip-row" id="tableChips"></div>
 
-      <select id=""tableNo"" onchange=""onTableChange()"">
-        <option value="""">Loading tables...</option>
+      <select id="tableNo" onchange="onTableChange()">
+        <option value="">Loading tables...</option>
       </select>
 
-      <div id=""projectCard"" class=""project-card"">
-        <div class=""p-badges"">
-          <span class=""p-tag"" id=""pTableBadge""></span>
-          <span class=""p-tag topic"" id=""pTopic""></span>
+      <div id="projectCard" class="project-card">
+        <div class="p-badges">
+          <span class="p-tag" id="pTableBadge"></span>
+          <span class="p-tag topic" id="pTopic"></span>
         </div>
-        <h3 id=""pTitle""></h3>
-        <div class=""meta""><strong>Team:</strong> <span id=""pMembers""></span></div>
-        <div class=""meta""><strong>School:</strong> <span id=""pSchool""></span></div>
-        <div class=""desc"" id=""pDesc""></div>
+        <h3 id="pTitle"></h3>
+        <div class="meta"><strong>Team:</strong> <span id="pMembers"></span></div>
+        <div class="meta"><strong>School:</strong> <span id="pSchool"></span></div>
+        <div class="desc" id="pDesc"></div>
       </div>
     </div>
 
-    <div class=""card"">
-      <div class=""section-title"">
+    <div class="card">
+      <div class="section-title">
         <span>3. Evaluation Criteria (1–10 ★)</span>
-        <span id=""ratedCount"" style=""color:var(--primary)"">0 / 4 rated</span>
+        <span id="ratedCount" style="color:var(--primary)">0 / 4 rated</span>
       </div>
-      <div id=""criteriaList""></div>
+      <div id="criteriaList"></div>
     </div>
 
-    <div class=""card"" id=""historyCard"" style=""display:none;"">
-      <div class=""section-title"">
+    <div class="card" id="historyCard" style="display:none;">
+      <div class="section-title">
         <span>Recent Submissions (This Device)</span>
-        <button type=""button"" onclick=""clearHistory()"" style=""border:none;background:none;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;"">Clear</button>
+        <button type="button" onclick="clearHistory()" style="border:none;background:none;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;">Clear</button>
       </div>
-      <div id=""historyList""></div>
+      <div id="historyList"></div>
     </div>
   </div>
 
-  <div class=""bottom-bar"">
-    <div class=""bottom-wrap"">
-      <div class=""progress-track""><div class=""progress-fill"" id=""progressFill""></div></div>
-      <div class=""bottom-inner"">
-        <div class=""total-pill"" id=""totalScore"">0 / 40</div>
-        <button id=""submitBtn"" class=""submit-btn"" onclick=""submitEvaluation()"">Submit Score</button>
+  <div class="bottom-bar">
+    <div class="bottom-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="bottom-inner">
+        <div class="total-pill" id="totalScore">0 / 40</div>
+        <button id="submitBtn" class="submit-btn" onclick="submitEvaluation()">Submit Score</button>
       </div>
     </div>
   </div>
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwu7EasImCXkOCrtBlZc8bQr65je3YcXPuUrUPBhWZrTNJIu4rNgzSArzXBW69iQQm2/exec';
-    let API_URL = localStorage.getItem('vidnyanotsav_api_url') || DEFAULT_API_URL;
+    let API_URL = (DEFAULT_API_URL !== 'YOUR_APPS_SCRIPT_WEB_APP_URL')
+      ? DEFAULT_API_URL
+      : (localStorage.getItem('vidnyanotsav_api_url') || DEFAULT_API_URL);
 
     const CRITERIA = [
       { key: 's1', label: 'Understanding & Communication' },
@@ -432,9 +434,9 @@
       if (!list.length) { card.style.display = 'none'; return; }
       card.style.display = 'block';
       root.innerHTML = list.slice(0, 6).map(h => `
-        <div class=""history-item"">
+        <div class="history-item">
           <div><strong>${h.tableNo}</strong> · ${h.judge} (${h.category})</div>
-          <span class=""history-score"">${h.total} / 40</span>
+          <span class="history-score">${h.total} / 40</span>
         </div>
       `).join('');
     }
@@ -465,17 +467,17 @@
     function renderCriteria() {
       const root = document.getElementById('criteriaList');
       root.innerHTML = CRITERIA.map(c => `
-        <div class=""criterion"">
-          <div class=""criterion-head"">
+        <div class="criterion">
+          <div class="criterion-head">
             <div>
-              <div class=""criterion-title"">${c.label}</div>
-              <div class=""criterion-tier"" id=""tier-${c.key}"">Tap a star rating (1–10)</div>
+              <div class="criterion-title">${c.label}</div>
+              <div class="criterion-tier" id="tier-${c.key}">Tap a star rating (1–10)</div>
             </div>
-            <span class=""val-pill"" id=""val-${c.key}"">0 / 10</span>
+            <span class="val-pill" id="val-${c.key}">0 / 10</span>
           </div>
-          <div class=""stars"" id=""stars-${c.key}"">
+          <div class="stars" id="stars-${c.key}">
             ${Array.from({ length: 10 }, (_, i) => i + 1).map(n =>
-              `<button type=""button"" class=""star-btn"" onclick=""setScore('${c.key}', ${n})"">${n}★</button>`
+              `<button type="button" class="star-btn" onclick="setScore('${c.key}', ${n})">${n}★</button>`
             ).join('')}
           </div>
         </div>
@@ -543,23 +545,23 @@
       const chips = document.getElementById('tableChips');
 
       if (allProjects.length === 0) {
-        sel.innerHTML = '<option value="""">No projects loaded</option>';
+        sel.innerHTML = '<option value="">No projects loaded</option>';
         chips.innerHTML = '';
       } else if (filtered.length === 0) {
-        sel.innerHTML = '<option value="""">No matching ' + prefix + ' tables</option>';
+        sel.innerHTML = '<option value="">No matching ' + prefix + ' tables</option>';
         chips.innerHTML = '';
       } else {
-        sel.innerHTML = '<option value="""">Select Table No (' + filtered.length + ')...</option>' +
+        sel.innerHTML = '<option value="">Select Table No (' + filtered.length + ')...</option>' +
           filtered.map(p => {
             const done = isTableJudged(p.tableNo) ? ' ✓' : '';
-            return `<option value=""${p.tableNo}"">${p.tableNo}${done} — ${p.title}</option>`;
+            return `<option value="${p.tableNo}">${p.tableNo}${done} — ${p.title}</option>`;
           }).join('');
         if (filtered.some(p => p.tableNo === prev)) sel.value = prev;
 
         chips.innerHTML = filtered.slice(0, 20).map(p => {
           const done = isTableJudged(p.tableNo);
           const active = sel.value === p.tableNo;
-          return `<button type=""button"" class=""t-chip ${done ? 'done' : ''} ${active ? 'active' : ''}"" onclick=""selectTableChip('${p.tableNo}')"">${p.tableNo}${done ? ' ✓' : ''}</button>`;
+          return `<button type="button" class="t-chip ${done ? 'done' : ''} ${active ? 'active' : ''}" onclick="selectTableChip('${p.tableNo}')">${p.tableNo}${done ? ' ✓' : ''}</button>`;
         }).join('');
       }
       onTableChange();
@@ -595,34 +597,66 @@
       loadProjects();
     }
 
+    function loadProjectsViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '_jsonp_' + Date.now();
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+        const timer = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error('JSONP timeout'));
+        }, 12000);
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          reject(new Error('Script load failed'));
+        };
+        script.src = url + sep + 'callback=' + cbName;
+        document.body.appendChild(script);
+      });
+    }
+
     async function loadProjects() {
       const badge = document.getElementById('countBadge');
       const alertBox = document.getElementById('connAlert');
-      if (!API_URL || API_URL === 'https://script.google.com/macros/s/AKfycbwu7EasImCXkOCrtBlZc8bQr65je3YcXPuUrUPBhWZrTNJIu4rNgzSArzXBW69iQQm2/exec') {
+      if (!API_URL || API_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') {
         badge.textContent = 'Not Connected';
         alertBox.style.display = 'block';
         document.getElementById('connTitle').textContent = 'Apps Script URL not configured';
-        document.getElementById('connHint').textContent = 'Replace https://script.google.com/macros/s/AKfycbwu7EasImCXkOCrtBlZc8bQr65je3YcXPuUrUPBhWZrTNJIu4rNgzSArzXBW69iQQm2/exec in index.html or paste your /exec URL below:';
+        document.getElementById('connHint').textContent = 'Replace YOUR_APPS_SCRIPT_WEB_APP_URL in index.html or paste your /exec URL below:';
         populateTables();
         return;
       }
       badge.textContent = 'Loading...';
       try {
-        const res = await fetch(API_URL, { redirect: 'follow' });
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.projects)) {
+        let data;
+        try {
+          const res = await fetch(API_URL, { redirect: 'follow' });
+          data = await res.json();
+        } catch (_) {
+          data = await loadProjectsViaJsonp(API_URL);
+        }
+        if (data && data.ok && Array.isArray(data.projects)) {
           allProjects = data.projects;
           alertBox.style.display = 'none';
           badge.textContent = allProjects.length + ' Projects';
           populateTables();
         } else {
-          throw new Error(data.error || 'Invalid API response');
+          throw new Error((data && data.error) || 'Invalid API response');
         }
       } catch (e) {
         badge.textContent = 'Connection Error';
         alertBox.style.display = 'block';
         document.getElementById('connTitle').textContent = 'Unable to fetch data (' + e.message + ')';
-        document.getElementById('connHint').textContent = 'Make sure your Apps Script is deployed as Web App with ""Who has access: Anyone"" and uses the /exec URL:';
+        document.getElementById('connHint').textContent = 'Make sure your Apps Script is deployed as Web App with "Who has access: Anyone" and uses the /exec URL:';
         document.getElementById('customApiUrl').value = API_URL;
         populateTables();
       }
@@ -643,6 +677,7 @@
         const res = await fetch(API_URL, {
           method: 'POST',
           redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ judge: selectedJudge, category: currentCategory, tableNo, ...scores })
         });
         const data = await res.json();
