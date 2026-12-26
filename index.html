@@ -67,6 +67,11 @@
       padding: 16px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
+      transition: opacity 0.2s ease;
+    }
+    .card.locked {
+      opacity: 0.5;
+      pointer-events: none;
     }
     .section-title {
       font-size: 12px;
@@ -81,7 +86,7 @@
     }
 
     /* Judge Chips */
-    .judge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .judge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .judge-btn {
       display: flex; align-items: center; gap: 10px;
       padding: 10px 12px;
@@ -91,6 +96,7 @@
       cursor: pointer;
       transition: all 0.18s ease;
       touch-action: manipulation;
+      text-align: left;
     }
     .judge-btn .avatar {
       width: 34px; height: 34px; border-radius: 10px;
@@ -99,7 +105,7 @@
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .judge-btn .j-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .judge-btn .j-name { font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .judge-btn.active {
       border-color: var(--primary);
       background: var(--primary-light);
@@ -158,7 +164,7 @@
     }
     .t-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .t-chip.done { border-color: #A7F3D0; background: var(--ok-bg); color: var(--ok); }
-    .t-chip.active.done { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .t-chip.active.done { background: var(--ok); color: #fff; border-color: var(--ok); }
 
     /* Connection Alert */
     .alert {
@@ -187,6 +193,17 @@
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .locked-banner {
+      display: none;
+      background: var(--ok-bg);
+      border: 1.5px solid #6EE7B7;
+      color: #065F46;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
     .p-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .p-tag {
@@ -325,16 +342,7 @@
 
     <div class="card">
       <div class="section-title"><span>1. Select Judge</span></div>
-      <div class="judge-grid">
-        <button type="button" class="judge-btn" id="judge-Parag" onclick="setJudge('Parag')">
-          <span class="avatar">P</span>
-          <span class="j-name">Parag</span>
-        </button>
-        <button type="button" class="judge-btn" id="judge-Shravan" onclick="setJudge('Shravan')">
-          <span class="avatar">S</span>
-          <span class="j-name">Shravan</span>
-        </button>
-      </div>
+      <div class="judge-grid" id="judgeGrid"></div>
 
       <div class="section-title"><span>2. Category &amp; Table</span></div>
       <div class="seg">
@@ -354,6 +362,7 @@
       </select>
 
       <div id="projectCard" class="project-card">
+        <div id="lockedBanner" class="locked-banner"></div>
         <div class="p-badges">
           <span class="p-tag" id="pTableBadge"></span>
           <span class="p-tag topic" id="pTopic"></span>
@@ -365,7 +374,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="criteriaCard">
       <div class="section-title">
         <span>3. Evaluation Criteria (1–10 ★)</span>
         <span id="ratedCount" style="color:var(--primary)">0 / 4 rated</span>
@@ -393,7 +402,7 @@
   </div>
 
   <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwu7EasImCXkOCrtBlZc8bQr65je3YcXPuUrUPBhWZrTNJIu4rNgzSArzXBW69iQQm2/exec';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyXMcbIrBNps83F-Yf7hnG7Ogo4xEvOxZCK3B1B4AerYysUTSVLTfl_w8TgKWEPAEKk/exec';
     let API_URL = (DEFAULT_API_URL !== 'YOUR_APPS_SCRIPT_WEB_APP_URL')
       ? DEFAULT_API_URL
       : (localStorage.getItem('vidnyanotsav_api_url') || DEFAULT_API_URL);
@@ -405,17 +414,22 @@
       { key: 's4', label: 'Answers to Asked Questions' }
     ];
 
+    let judgesList = ['Parag', 'Shravan'];
     let allProjects = [];
     let currentCategory = 'Junior';
     let selectedJudge = localStorage.getItem('vidnyanotsav_judge') || '';
     const scores = { s1: 0, s2: 0, s3: 0, s4: 0 };
+
+    function escHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
     function showToast(msg, type) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.className = 'toast show ' + (type || '');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.className = 'toast'; }, 3200);
+      window._toastTimer = setTimeout(() => { t.className = 'toast'; }, 3500);
     }
 
     function getHistory() {
@@ -424,7 +438,9 @@
     }
 
     function isTableJudged(tableNo) {
-      return getHistory().some(h => h.tableNo === tableNo && (!selectedJudge || h.judge === selectedJudge));
+      const p = allProjects.find(x => x.tableNo === tableNo);
+      if (p && p.isEvaluated) return true;
+      return getHistory().some(h => h.tableNo === tableNo);
     }
 
     function renderHistory() {
@@ -435,7 +451,7 @@
       card.style.display = 'block';
       root.innerHTML = list.slice(0, 6).map(h => `
         <div class="history-item">
-          <div><strong>${h.tableNo}</strong> · ${h.judge} (${h.category})</div>
+          <div><strong>${escHtml(h.tableNo)}</strong> · ${escHtml(h.judge)} (${escHtml(h.category)})</div>
           <span class="history-score">${h.total} / 40</span>
         </div>
       `).join('');
@@ -447,12 +463,32 @@
       populateTables();
     }
 
+    function renderJudges() {
+      const grid = document.getElementById('judgeGrid');
+      if (!judgesList.length) {
+        grid.innerHTML = '<div style="font-size:13px;color:var(--muted);">No judges found in Judge Name sheet.</div>';
+        return;
+      }
+      grid.innerHTML = judgesList.map((name, idx) => {
+        const initial = escHtml((name.trim()[0] || '?').toUpperCase());
+        const active = selectedJudge === name ? 'active' : '';
+        return `
+          <button type="button" class="judge-btn ${active}" onclick="setJudgeByIndex(${idx})">
+            <span class="avatar">${initial}</span>
+            <span class="j-name">${escHtml(name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setJudgeByIndex(idx) {
+      if (judgesList[idx]) setJudge(judgesList[idx]);
+    }
+
     function setJudge(name) {
       selectedJudge = name;
       localStorage.setItem('vidnyanotsav_judge', name);
-      ['Parag', 'Shravan'].forEach(j => {
-        document.getElementById('judge-' + j).classList.toggle('active', j === name);
-      });
+      renderJudges();
       populateTables();
     }
 
@@ -553,18 +589,37 @@
       } else {
         sel.innerHTML = '<option value="">Select Table No (' + filtered.length + ')...</option>' +
           filtered.map(p => {
-            const done = isTableJudged(p.tableNo) ? ' ✓' : '';
-            return `<option value="${p.tableNo}">${p.tableNo}${done} — ${p.title}</option>`;
+            const done = isTableJudged(p.tableNo);
+            const tag = done ? (' ✓' + (p.evaluatedBy ? ' (' + p.evaluatedBy + ')' : '')) : '';
+            return `<option value="${escHtml(p.tableNo)}">${escHtml(p.tableNo + tag + ' — ' + p.title)}</option>`;
           }).join('');
         if (filtered.some(p => p.tableNo === prev)) sel.value = prev;
 
-        chips.innerHTML = filtered.slice(0, 20).map(p => {
+        chips.innerHTML = filtered.slice(0, 30).map(p => {
           const done = isTableJudged(p.tableNo);
           const active = sel.value === p.tableNo;
-          return `<button type="button" class="t-chip ${done ? 'done' : ''} ${active ? 'active' : ''}" onclick="selectTableChip('${p.tableNo}')">${p.tableNo}${done ? ' ✓' : ''}</button>`;
+          return `<button type="button" class="t-chip ${done ? 'done' : ''} ${active ? 'active' : ''}" onclick="selectTableChip('${escHtml(p.tableNo)}')">${escHtml(p.tableNo)}${done ? ' ✓' : ''}</button>`;
         }).join('');
       }
       onTableChange();
+    }
+
+    function setScoringLocked(locked, infoText) {
+      const cCard = document.getElementById('criteriaCard');
+      const btn = document.getElementById('submitBtn');
+      const banner = document.getElementById('lockedBanner');
+      cCard.classList.toggle('locked', locked);
+      document.querySelectorAll('.star-btn').forEach(b => { b.disabled = locked; });
+      if (locked) {
+        banner.textContent = infoText;
+        banner.style.display = 'block';
+        btn.disabled = true;
+        btn.textContent = 'Already Evaluated ✓';
+      } else {
+        banner.style.display = 'none';
+        btn.disabled = false;
+        btn.textContent = 'Submit Score';
+      }
     }
 
     function onTableChange() {
@@ -574,7 +629,11 @@
       });
       const p = allProjects.find(x => x.tableNo === t);
       const card = document.getElementById('projectCard');
-      if (!p) { card.style.display = 'none'; return; }
+      if (!p) {
+        card.style.display = 'none';
+        setScoringLocked(false, '');
+        return;
+      }
       document.getElementById('pTableBadge').textContent = p.tableNo;
       document.getElementById('pTopic').textContent = p.topic || 'Science Project';
       document.getElementById('pTitle').textContent = p.title;
@@ -584,6 +643,17 @@
       descEl.textContent = p.description || '';
       descEl.style.display = p.description ? 'block' : 'none';
       card.style.display = 'block';
+
+      const localMatch = getHistory().find(h => h.tableNo === p.tableNo);
+      if (p.isEvaluated || localMatch) {
+        const by = p.evaluatedBy || (localMatch && localMatch.judge) || 'a judge';
+        const sc = p.evaluatedScore || (localMatch && localMatch.total) || '';
+        const id = p.evalId || (localMatch && localMatch.evalId) || '';
+        const msg = '✓ Already Evaluated by ' + by + (sc ? ' · Score: ' + sc + ' / 40' : '') + (id ? ' (' + id + ')' : '') + ' — Locked';
+        setScoringLocked(true, msg);
+      } else {
+        setScoringLocked(false, '');
+      }
     }
 
     function saveApiUrl() {
@@ -645,6 +715,14 @@
           data = await loadProjectsViaJsonp(API_URL);
         }
         if (data && data.ok && Array.isArray(data.projects)) {
+          if (Array.isArray(data.judges) && data.judges.length) {
+            judgesList = data.judges;
+            if (selectedJudge && !judgesList.includes(selectedJudge)) {
+              selectedJudge = '';
+              localStorage.removeItem('vidnyanotsav_judge');
+            }
+            renderJudges();
+          }
           allProjects = data.projects;
           alertBox.style.display = 'none';
           badge.textContent = allProjects.length + ' Projects';
@@ -666,6 +744,7 @@
       if (!selectedJudge) { showToast('Please select a Judge first', 'err'); return; }
       const tableNo = document.getElementById('tableNo').value;
       if (!tableNo) { showToast('Please select a Table No', 'err'); return; }
+      if (isTableJudged(tableNo)) { showToast('This table is already evaluated!', 'err'); return; }
       if (!scores.s1 || !scores.s2 || !scores.s3 || !scores.s4) {
         showToast('Please rate all 4 criteria (1–10 ★)', 'err');
         return;
@@ -683,6 +762,13 @@
         const data = await res.json();
         if (data.ok) {
           const total = scores.s1 + scores.s2 + scores.s3 + scores.s4;
+          const proj = allProjects.find(x => x.tableNo === tableNo);
+          if (proj) {
+            proj.isEvaluated = true;
+            proj.evaluatedBy = selectedJudge;
+            proj.evaluatedScore = total;
+            proj.evalId = data.evalId;
+          }
           const hist = getHistory();
           hist.unshift({ tableNo, judge: selectedJudge, category: currentCategory, total, evalId: data.evalId });
           localStorage.setItem('vidnyanotsav_history', JSON.stringify(hist.slice(0, 30)));
@@ -692,17 +778,21 @@
           renderHistory();
           populateTables();
         } else {
+          if (data.duplicate) {
+            showToast(data.error, 'err');
+            await loadProjects();
+            return;
+          }
           throw new Error(data.error || 'Submission failed');
         }
       } catch (err) {
         showToast('Error: ' + err.message, 'err');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Score';
+        onTableChange();
       }
     }
 
-    if (selectedJudge) setJudge(selectedJudge);
+    renderJudges();
     renderCriteria();
     renderHistory();
     loadProjects();
