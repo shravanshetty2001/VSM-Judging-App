@@ -402,7 +402,7 @@
   </div>
 
   <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyXMcbIrBNps83F-Yf7hnG7Ogo4xEvOxZCK3B1B4AerYysUTSVLTfl_w8TgKWEPAEKk/exec';
+    const DEFAULT_API_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL';
     let API_URL = (DEFAULT_API_URL !== 'YOUR_APPS_SCRIPT_WEB_APP_URL')
       ? DEFAULT_API_URL
       : (localStorage.getItem('vidnyanotsav_api_url') || DEFAULT_API_URL);
@@ -439,8 +439,7 @@
 
     function isTableJudged(tableNo) {
       const p = allProjects.find(x => x.tableNo === tableNo);
-      if (p && p.isEvaluated) return true;
-      return getHistory().some(h => h.tableNo === tableNo);
+      return Boolean(p && p.isEvaluated);
     }
 
     function renderHistory() {
@@ -573,6 +572,7 @@
       const filtered = allProjects.filter(p => {
         if (!p.tableNo.toUpperCase().startsWith(prefix)) return false;
         if (!q) return true;
+
         return p.tableNo.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || (p.members || '').toLowerCase().includes(q);
       });
 
@@ -644,11 +644,10 @@
       descEl.style.display = p.description ? 'block' : 'none';
       card.style.display = 'block';
 
-      const localMatch = getHistory().find(h => h.tableNo === p.tableNo);
-      if (p.isEvaluated || localMatch) {
-        const by = p.evaluatedBy || (localMatch && localMatch.judge) || 'a judge';
-        const sc = p.evaluatedScore || (localMatch && localMatch.total) || '';
-        const id = p.evalId || (localMatch && localMatch.evalId) || '';
+      if (p.isEvaluated) {
+        const by = p.evaluatedBy || 'a judge';
+        const sc = p.evaluatedScore || '';
+        const id = p.evalId || '';
         const msg = '✓ Already Evaluated by ' + by + (sc ? ' · Score: ' + sc + ' / 40' : '') + (id ? ' (' + id + ')' : '') + ' — Locked';
         setScoringLocked(true, msg);
       } else {
@@ -709,7 +708,8 @@
       try {
         let data;
         try {
-          const res = await fetch(API_URL, { redirect: 'follow' });
+          const fetchUrl = API_URL + (API_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
+          const res = await fetch(fetchUrl, { redirect: 'follow', cache: 'no-store' });
           data = await res.json();
         } catch (_) {
           data = await loadProjectsViaJsonp(API_URL);
@@ -724,6 +724,15 @@
             renderJudges();
           }
           allProjects = data.projects;
+
+          // Sync local history with live Judge Evaluations sheet (remove deleted rows)
+          const evaluatedSet = new Set(
+            allProjects.filter(p => p.isEvaluated).map(p => p.tableNo)
+          );
+          const syncedHistory = getHistory().filter(h => evaluatedSet.has(h.tableNo));
+          localStorage.setItem('vidnyanotsav_history', JSON.stringify(syncedHistory));
+          renderHistory();
+
           alertBox.style.display = 'none';
           badge.textContent = allProjects.length + ' Projects';
           populateTables();
