@@ -123,10 +123,11 @@
       cursor: pointer; white-space: nowrap; touch-action: manipulation;
     }
     .seg {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      display: flex; gap: 6px;
       background: var(--bg); padding: 5px; border-radius: 14px; margin-bottom: 10px;
     }
     .seg button {
+      flex: 1;
       padding: 11px 10px; font-size: 14px; font-weight: 700;
       border: none; border-radius: 10px;
       background: transparent; color: var(--muted);
@@ -562,8 +563,28 @@
       const visibleProjects = getVisibleProjects();
       const jpCount = visibleProjects.filter(p => p.tableNo.toUpperCase().startsWith('JP')).length;
       const spCount = visibleProjects.filter(p => p.tableNo.toUpperCase().startsWith('SP')).length;
-      document.getElementById('btnJunior').textContent = selectedJudge ? `Junior (JP) · ${jpCount}` : 'Junior (JP)';
-      document.getElementById('btnSenior').textContent = selectedJudge ? `Senior (SP) · ${spCount}` : 'Senior (SP)';
+      const seg = document.querySelector('.seg');
+      const btnJunior = document.getElementById('btnJunior');
+      const btnSenior = document.getElementById('btnSenior');
+      btnJunior.textContent = selectedJudge ? `Junior (JP) · ${jpCount}` : 'Junior (JP)';
+      btnSenior.textContent = selectedJudge ? `Senior (SP) · ${spCount}` : 'Senior (SP)';
+
+      if (selectedJudge) {
+        btnJunior.style.display = jpCount > 0 ? '' : 'none';
+        btnSenior.style.display = spCount > 0 ? '' : 'none';
+        if (seg) seg.style.display = (jpCount > 0 || spCount > 0) ? 'flex' : 'none';
+        if (currentCategory === 'Junior' && jpCount === 0 && spCount > 0) {
+          currentCategory = 'Senior';
+        } else if (currentCategory === 'Senior' && spCount === 0 && jpCount > 0) {
+          currentCategory = 'Junior';
+        }
+        btnJunior.classList.toggle('active', currentCategory === 'Junior');
+        btnSenior.classList.toggle('active', currentCategory === 'Senior');
+      } else {
+        btnJunior.style.display = '';
+        btnSenior.style.display = '';
+        if (seg) seg.style.display = 'flex';
+      }
 
       const prefix = currentCategory === 'Junior' ? 'JP' : 'SP';
       const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
